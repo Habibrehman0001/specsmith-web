@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>SpecSmith Web — Rule Engine Unit Tests</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; }
+    .pass { color: #15803d; font-weight: 700; }
+    .fail { color: #b91c1c; font-weight: 700; }
+    li { margin-bottom: 0.5rem; }
+  </style>
+</head>
+<body>
+  <h1>SpecSmith Rule Engine Unit Tests</h1>
+  <ul id="results"></ul>
+
+  <script type="module">
+    import { evaluateRequirement } from '../js/rules.js';
+    import { generateTestScenarios } from '../js/generator.js';
+
+    const tests = [
+      {
+        name: 'Flags vague terms ("quickly", "etc.") and missing bounds',
+        run: () => {
+          const res = evaluateRequirement('REQ-1', 'Portal must upload files quickly, etc.');
+          return res.flags.some((f) => f.ruleId === 'VAGUE_TERM') &&
+                 res.flags.some((f) => f.ruleId === 'MISSING_QUANTIFIER');
+        }
+      },
+      {
+        name: 'Scores clear requirement with actor, number, and error path at 100',
+        run: () => {
+          const res = evaluateRequirement('REQ-2', 'Admin must lock customer account after 3 failed login attempts and show an error.');
+          return res.clarityScore === 100 && res.flags.length === 0;
+        }
+      },
+      {
+        name: 'Flags missing actor in passive sentence',
+        run: () => {
+          const res = evaluateRequirement('REQ-3', 'Records should be archived on failure.');
+          return res.flags.some((f) => f.ruleId === 'MISSING_ACTOR');
+        }
+      },
+      {
+        name: 'Generates Positive, Negative, and Boundary scenarios',
+        run: () => {
+          const sc = generateTestScenarios('REQ-4', 'User can retry payment up to 3 times.');
+          return sc.length === 3 && sc[2].title.includes('N=3');
+        }
+      }
+    ];
+
+    const ul = document.getElementById('results');
+    tests.forEach((t) => {
+      const ok = t.run();
+      const li = document.createElement('li');
+      li.innerHTML = `<span class="${ok ? 'pass' : 'fail'}">[${ok ? 'PASS' : 'FAIL'}]</span> ${t.name}`;
+      ul.appendChild(li);
+    });
+  </script>
+</body>
+</html>

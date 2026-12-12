@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="SpecSmith Web: Real-time requirement ambiguity analyzer, client clarification checklist, and test scenario generator." />
+  <title>SpecSmith Web — Requirement Clarity &amp; Test Scenario Studio</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="brand-badge" aria-hidden="true">SS</span>
+        <div>
+          <h1>SpecSmith Web</h1>
+          <p class="subtitle">Requirement Clarity &amp; Test Scenario Studio</p>
+        </div>
+      </div>
+
+      <nav class="topbar-actions" aria-label="Workspace actions">
+        <button type="button" id="btn-history" class="btn btn-secondary" aria-haspopup="dialog" aria-controls="history-dialog">
+          History (<span id="history-count">0</span>)
+        </button>
+        <button type="button" id="btn-export-md" class="btn btn-secondary">Export .MD</button>
+        <button type="button" id="btn-export-csv" class="btn btn-secondary">Export .CSV</button>
+        <button type="button" id="btn-print" class="btn btn-secondary">Print / PDF</button>
+        <button type="button" id="btn-theme" class="btn btn-icon" aria-label="Toggle dark or light theme" title="Toggle theme">
+          <span id="theme-icon" aria-hidden="true">🌙</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container main-grid">
+    <!-- Left Column: Editor, Live Highlighter & Gauge -->
+    <section class="card editor-card" aria-labelledby="editor-heading">
+      <div class="card-header">
+        <h2 id="editor-heading">1. Business Requirement Input</h2>
+        <div class="sample-pills">
+          <button type="button" class="pill" data-sample="vague">Sample: Vague Spec</button>
+          <button type="button" class="pill" data-sample="clear">Sample: Clear Spec</button>
+          <button type="button" class="pill" id="btn-clear">Clear</button>
+        </div>
+      </div>
+
+      <form id="req-form" novalidate>
+        <div class="form-row">
+          <label for="req-id-input" class="sr-only">Requirement ID</label>
+          <input type="text" id="req-id-input" value="REQ-101" maxlength="20" aria-label="Requirement ID" required />
+          <button type="submit" class="btn btn-primary" id="btn-save-history">Save Snapshot</button>
+        </div>
+
+        <label for="req-textarea" class="sr-only">Paste business requirement</label>
+        <textarea
+          id="req-textarea"
+          rows="5"
+          placeholder="Paste a business requirement here (e.g., 'The portal should allow document upload quickly with appropriate size limits, etc.')..."
+          required
+        ></textarea>
+        <p id="validation-msg" class="validation-msg" role="alert" aria-live="polite"></p>
+      </form>
+
+      <div class="highlight-box" aria-labelledby="highlight-heading">
+        <div class="highlight-header">
+          <h3 id="highlight-heading">Inline Ambiguity Highlighter</h3>
+          <div class="legend">
+            <span class="badge badge-high">High Risk / Vague</span>
+            <span class="badge badge-med">Missing Bound</span>
+            <span class="badge badge-low">No Error Path</span>
+          </div>
+        </div>
+        <div id="highlighted-preview" class="highlighted-preview" aria-live="polite">
+          Start typing above to inspect inline ambiguity flags...
+        </div>
+      </div>
+
+      <div class="gauge-panel" aria-labelledby="gauge-heading">
+        <div class="gauge-wrapper">
+          <div id="clarity-gauge" class="clarity-gauge" role="img" aria-label="Clarity score 0 out of 100">
+            <div class="gauge-inner">
+              <span id="gauge-score">0</span>
+              <small>/ 100</small>
+            </div>
+          </div>
+        </div>
+        <div class="gauge-details">
+          <h3 id="gauge-heading">Requirement Clarity Score</h3>
+          <p id="gauge-verdict" class="verdict-text">Awaiting requirement text.</p>
+          <ul id="rule-summary-tags" class="tag-list"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Column: Client Questions & Test Scenarios -->
+    <div class="right-stack">
+      <section class="card" aria-labelledby="questions-heading">
+        <div class="card-header">
+          <h2 id="questions-heading">2. Client Clarification Checklist</h2>
+          <span id="questions-progress" class="counter-pill">0 / 0 Resolved</span>
+        </div>
+        <ul id="questions-list" class="checklist" aria-live="polite">
+          <li class="empty-state">No ambiguities flagged yet.</li>
+        </ul>
+      </section>
+
+      <section class="card" aria-labelledby="tests-heading">
+        <div class="card-header">
+          <h2 id="tests-heading">3. Generated Test Scenarios</h2>
+          <div class="table-controls">
+            <label for="filter-type" class="sr-only">Filter by test type</label>
+            <select id="filter-type" aria-label="Filter test scenarios by type">
+              <option value="ALL">All Types</option>
+              <option value="POSITIVE">Positive</option>
+              <option value="NEGATIVE">Negative</option>
+              <option value="BOUNDARY">Boundary</option>
+            </select>
+            <button type="button" id="btn-sort-tests" class="btn btn-secondary btn-sm" aria-label="Sort test scenarios">
+              Sort: ID ↑
+            </button>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="test-table">
+            <thead>
+              <tr>
+                <th scope="col">Test ID</th>
+                <th scope="col">Type</th>
+                <th scope="col">Scenario</th>
+                <th scope="col">Expected Outcome</th>
+              </tr>
+            </thead>
+            <tbody id="tests-tbody">
+              <tr>
+                <td colspan="4" class="empty-state">Enter a requirement to generate test scenarios.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- History Modal Dialog -->
+  <dialog id="history-dialog" class="modal" aria-labelledby="dialog-title">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="dialog-title">Saved Requirement History</h2>
+        <button type="button" id="btn-close-dialog" class="btn btn-icon" aria-label="Close history dialog">✕</button>
+      </div>
+      <div id="history-list" class="history-list"></div>
+      <div class="modal-footer">
+        <button type="button" id="btn-clear-history" class="btn btn-danger">Clear All History</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
