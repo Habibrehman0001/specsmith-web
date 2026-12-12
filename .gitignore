@@ -1,0 +1,11 @@
+
+# Java compiled files
+*.class
+*.jar
+
+# VS Code and IDE settings
+.vscode/
+.idea/
+
+# Environment secrets
+.env
